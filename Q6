@@ -1,0 +1,137 @@
+#include <iostream>
+using namespace std;
+#define MAX 100
+void readSparse(int triplet[MAX][3],int &t) {
+    int rows,cols,val;
+    cout<<"Enter rows and columns: ";
+    cin>>rows>>cols;
+    cout<<"Enter number of non-zero elements: ";
+    cin>>t;
+    triplet[0][0]=rows;
+    triplet[0][1]=cols;
+    triplet[0][2]=t;
+    cout<<"Enter row, column and value for each non-zero element:\n";
+    for(int i=1;i<=t;i++) {
+        cin>>triplet[i][0]>>triplet[i][1]>>triplet[i][2];
+    }
+}
+void display(int triplet[MAX][3]) {
+    int t=triplet[0][2];
+    cout<<"\nTriplet Representation:\n";
+    for(int i=0;i<=t;i++) {
+        cout<<triplet[i][0]<<" "<<triplet[i][1]<<" "<<triplet[i][2]<<endl;
+    }
+}
+void transpose(int A[MAX][3],int B[MAX][3]) {
+    int rows=A[0][0],cols=A[0][1],t=A[0][2];
+    B[0][0]=cols;
+    B[0][1]=rows;
+    B[0][2]=t;
+    int k=1;
+    for(int c=0;c<cols;c++) {
+        for (int i=1;i<=t;i++) {
+            if(A[i][1]==c) {
+               B[k][0]=A[i][1];
+               B[k][1]=A[i][0];
+               B[k][2]=A[i][2];
+               k++;
+            }
+        }
+    }
+}
+void add(int A[MAX][3],int B[MAX][3],int C[MAX][3]) {
+    if(A[0][0]!=B[0][0]||A[0][1]!=B[0][1]) {
+        cout<<"Addition not possible (different dimensions)\n";
+        return;
+    }
+    int t1=A[0][2],t2=B[0][2];
+    C[0][0]=A[0][0];
+    C[0][1]=A[0][1];
+    int i=1,j=1,k=1;
+    while(i<=t1&&j<=t2) {
+        if(A[i][0]==B[j][0] && A[i][1]==B[j][1]) {
+            C[k][0]=A[i][0];
+            C[k][1]=A[i][1];
+            C[k][2]=A[i][2]+B[j][2];
+            i++; j++; k++;
+        } else if((A[i][0]<B[j][0]) || (A[i][0]==B[j][0] && A[i][1]<B[j][1])) {
+            C[k][0]=A[i][0];
+            C[k][1]=A[i][1];
+            C[k][2]=A[i][2];
+            i++; k++;
+        } else {
+            C[k][0]=B[j][0];
+            C[k][1]=B[j][1];
+            C[k][2]=B[j][2];
+            j++; k++;
+        }
+    }
+    while(i<=t1) {
+        C[k][0]=A[i][0];
+        C[k][1]=A[i][1];
+        C[k][2]=A[i][2];
+        i++; k++;
+    }
+    while(j<=t2) {
+        C[k][0]=B[j][0];
+        C[k][1]=B[j][1];
+        C[k][2]=B[j][2];
+        j++; k++;
+    }
+    C[0][2]=k-1;
+}
+void multiply(int A[MAX][3],int B[MAX][3],int C[MAX][3]) {
+    if(A[0][1]!=B[0][0]) {
+        cout<<"Multiplication not possible (invalid dimensions)\n";
+        return;
+    }
+    int rows=A[0][0],cols=B[0][1];
+    int result[MAX][MAX]={0};
+    for(int i=1;i<=A[0][2];i++) {
+        for(int j=1;j<=B[0][2];j++) {
+            if(A[i][1]==B[j][0]) {
+                result[A[i][0]][B[j][1]]+=A[i][2]*B[j][2];
+            }
+        }
+    }
+    int k=1;
+    C[0][0]=rows;
+    C[0][1]=cols;
+    for(int i=0;i<rows;i++) {
+        for(int j=0;j<cols;j++) {
+            if(result[i][j]!=0) {
+                C[k][0]=i;
+                C[k][1]=j;
+                C[k][2]=result[i][j];
+                k++;
+            }
+        }
+    }
+    C[0][2]=k-1;
+}
+int main() {
+    int A[MAX][3],B[MAX][3],C[MAX][3];
+    int t1=0,t2=0;
+    int choice;
+    do {
+        cout<<"\n===== Sparse Matrix Menu =====\n";
+        cout<<"1. Input Matrix A\n";
+        cout<<"2. Input Matrix B\n";
+        cout<<"3. Transpose A\n";
+        cout<<"4. Add A + B\n";
+        cout<<"5. Multiply A * B\n";
+        cout<<"6. Exit\n";
+        cout<<"Enter choice: ";
+        cin>>choice;
+        switch(choice) {
+            case 1: readSparse(A,t1); display(A); break;
+            case 2: readSparse(B,t2); display(B); break;
+            case 3: transpose(A,C); display(C); break;
+            case 4: add(A,B,C); display(C); break;
+            case 5: multiply(A,B,C); display(C); break;
+            case 6: cout<<"Exiting...\n"; break;
+            default: cout<<"Invalid choice!\n";
+        }
+    } while(choice!=6);
+    return 0;
+}
